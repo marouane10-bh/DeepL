@@ -1,0 +1,26 @@
+services:
+  api:
+    image: yolo-edge-project4:latest
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - YOLO_WEIGHTS=weights/yolov3_coco.h5
+
+  mlflow:
+    image: yolo-edge-project4:latest
+    volumes:
+      - .:/app
+    command: bash scripts/run_mlflow.sh
+    ports:
+      - "5000:5000"
+
+  streamlit:
+    image: yolo-edge-project4:latest
+    volumes:
+      - .:/app
+    command: streamlit run src/demo/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"

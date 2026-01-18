@@ -1,0 +1,11 @@
+base_config: configs/weapons.yaml
+batch_size: 2
+epochs: 3
+learning_rate: 1.0e-4
+num_workers: 2
+augment:
+  blur: false
+  low_light: false
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment: project4-yolov3-weapons

@@ -1,0 +1,11 @@
+base_config: configs/base.yaml
+batch_size: 2
+epochs: 2
+learning_rate: 1.0e-4
+num_workers: 2
+augment:
+  blur: true
+  low_light: true
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment: project4-yolov3

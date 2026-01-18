@@ -1,0 +1,933 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{parskip}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+% \usepackage{fontawesome5} % Commenté si le package n'est pas disponible
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={Rapport Projet Deep Learning - Détection d'Objets YOLOv3},
+    pdfauthor={Équipe Projet DL}
+}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    language=Python
+}
+
+\lstset{style=mystyle}
+
+% Configuration des boxes colorées
+\tcbuselibrary{breakable,skins,theorems}
+
+% Box pour définitions importantes
+\newtcolorbox{definitionbox}{
+    colback=blue!5!white,
+    colframe=blue!75!black,
+    title={\textbf{$\bullet$} Définition},
+    fonttitle=\bfseries,
+    breakable,
+    enhanced,
+    attach boxed title to top left={yshift=-2mm,xshift=3mm}
+}
+
+% Box pour concepts clés
+\newtcolorbox{conceptbox}{
+    colback=green!5!white,
+    colframe=green!75!black,
+    title={\textbf{$\star$} Concept Clé},
+    fonttitle=\bfseries,
+    breakable,
+    enhanced,
+    attach boxed title to top left={yshift=-2mm,xshift=3mm}
+}
+
+% Box pour informations techniques
+\newtcolorbox{techbox}{
+    colback=orange!5!white,
+    colframe=orange!75!black,
+    title={\textbf{$\triangleright$} Information Technique},
+    fonttitle=\bfseries,
+    breakable,
+    enhanced,
+    attach boxed title to top left={yshift=-2mm,xshift=3mm}
+}
+
+% Box pour points importants
+\newtcolorbox{importantbox}{
+    colback=red!5!white,
+    colframe=red!75!black,
+    title={\textbf{$\blacktriangleright$} Point Important},
+    fonttitle=\bfseries,
+    breakable,
+    enhanced,
+    attach boxed title to top left={yshift=-2mm,xshift=3mm}
+}
+
+% Box pour algorithmes
+\newtcolorbox{algobox}{
+    colback=purple!5!white,
+    colframe=purple!75!black,
+    title={\textbf{$\square$} Algorithme},
+    fonttitle=\bfseries,
+    breakable,
+    enhanced,
+    attach boxed title to top left={yshift=-2mm,xshift=3mm}
+}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{Projet Deep Learning - YOLOv3}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\title{\textbf{Projet Deep Learning}\\
+       \large{Détection d'Objets en Temps Réel avec YOLOv3\\
+       Système de Surveillance Intelligente avec MLOps}}
+
+\begin{document}
+
+% Page de garde
+\begin{titlepage}
+\centering
+
+% Logo INPT
+\includegraphics[width=0.4\textwidth]{OIP.png}\\[1cm]
+
+% Institution
+{\Large \textbf{Institut National des Postes et Télécommunications}}\\[0.5cm]
+{\large INPT}\\[2cm]
+
+% Titre
+{\huge \textbf{Projet Deep Learning}}\\[0.5cm]
+{\Large \textbf{Détection d'Objets en Temps Réel avec YOLOv3}}\\[0.3cm]
+{\large Système de Surveillance Intelligente avec MLOps}\\[3cm]
+
+% Auteurs et superviseur
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft}
+\textbf{Authored by:}\\[0.3cm]
+Mr Nizar Benselloum\\[0.2cm]
+Mr Marouane BAHHOU\\[0.2cm]
+Mr Said KHAYARI\\[0.2cm]
+Mr Zakarya EL WALI
+\end{flushleft}
+\end{minipage}
+~
+\begin{minipage}{0.4\textwidth}
+\begin{flushright}
+\textbf{Supervised by:}\\[0.3cm]
+Pr E. IBN EL HAJ
+\end{flushright}
+\end{minipage}\\[4cm]
+
+% Date
+{\large \today}
+
+\end{titlepage}
+
+\begin{abstract}
+\begin{tcolorbox}[colback=blue!10!white,colframe=blue!50!black,arc=3mm,boxrule=1pt]
+Ce rapport présente l'implémentation complète d'un système avancé de détection d'objets en temps réel basé sur l'architecture YOLOv3 (You Only Look Once version 3). Le système développé intègre des fonctionnalités sophistiquées de tracking d'objets multi-cibles utilisant l'algorithme SORT (Simple Online and Realtime Tracking), un module de détection d'anomalies contextuelles, un système de détection de falsification d'images basé sur l'analyse ELA (Error Level Analysis), et un mécanisme de monitoring de dérive de données utilisant la divergence de Kullback-Leibler. L'ensemble de la solution est déployé via une API REST moderne construite avec FastAPI, accompagnée d'une interface web interactive développée avec Streamlit. Le projet intègre un pipeline MLOps complet utilisant MLflow pour le suivi systématique des expériences, la gestion des versions de modèles, et l'enregistrement des métriques de performance. L'ensemble de la solution est containerisé avec Docker suivant une architecture multi-stage pour optimiser la taille des images et faciliter le déploiement en production. Ce système est conçu pour des applications de surveillance intelligente sur campus universitaire, avec une capacité de détection en temps réel de multiples classes d'objets incluant personnes, véhicules, armes, masques, et objets abandonnés.
+\end{tcolorbox}
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+\subsection{Contexte et Motivation}
+
+\begin{conceptbox}
+Dans un contexte de sécurité publique et de surveillance intelligente, la détection automatique d'objets en temps réel représente un enjeu technologique majeur. Les systèmes de surveillance traditionnels nécessitent une intervention humaine constante pour analyser les flux vidéo, ce qui est coûteux, sujet à l'erreur, et difficilement scalable. L'émergence des techniques de deep learning, et particulièrement des architectures de détection d'objets en une seule passe (one-stage detection), offre aujourd'hui la possibilité de développer des systèmes automatisés capables d'analyser des flux vidéo en temps réel avec une précision élevée.
+\end{conceptbox}
+
+Ce projet s'inscrit dans le cadre du développement d'un système de surveillance intelligente pour un campus universitaire. Le système doit être capable de détecter et de suivre automatiquement différents types d'objets et de situations à risque, incluant notamment la présence de personnes, de véhicules, d'armes, le port de masques, et la détection d'objets abandonnés. L'objectif est de fournir une solution complète, de l'entraînement du modèle à son déploiement en production, en intégrant les meilleures pratiques du Machine Learning Operations (MLOps).
+
+\subsection{Objectifs du Projet}
+
+Les objectifs principaux de ce projet peuvent être organisés en plusieurs catégories :
+
+\subsubsection{Objectifs Techniques}
+
+\begin{techbox}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Implémentation complète de YOLOv3} : Développer une implémentation complète de l'architecture YOLOv3 en TensorFlow/Keras, incluant le backbone Darknet-53, les têtes de détection multi-échelles, et le pipeline complet de prédiction.
+    \item \textbf{Pipeline d'entraînement robuste} : Mettre en place un pipeline d'entraînement professionnel avec gestion de datasets, augmentation de données, validation croisée, et sauvegarde automatique des checkpoints.
+    \item \textbf{Post-traitement avancé} : Implémenter les algorithmes de décodage des sorties du réseau, de filtrage par seuil de confiance, et de Non-Maximum Suppression (NMS) pour optimiser la précision des détections.
+\end{itemize}
+\end{techbox}
+
+\subsubsection{Objectifs Fonctionnels}
+
+\begin{techbox}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tracking multi-objets} : Intégrer un système de suivi d'objets entre les frames vidéo utilisant l'algorithme SORT pour maintenir l'identité des objets détectés au fil du temps.
+    \item \textbf{Détection d'anomalies contextuelles} : Développer un système de scoring d'anomalies basé sur des règles heuristiques pour identifier des situations à risque (arme + foule, sac abandonné, etc.).
+    \item \textbf{Détection de falsification} : Implémenter un mécanisme de détection de falsification d'images utilisant l'analyse ELA pour identifier les images manipulées.
+    \item \textbf{Monitoring de dérive} : Mettre en place un système de détection de dérive conceptuelle utilisant la divergence de Kullback-Leibler pour alerter en cas de changement significatif dans la distribution des classes détectées.
+\end{itemize}
+\end{techbox}
+
+\subsubsection{Objectifs d'Ingénierie Logicielle}
+
+\begin{techbox}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Architecture modulaire} : Organiser le code en modules cohérents et réutilisables (YOLO, tracking, anomaly, API, demo, MLOps) pour faciliter la maintenance et l'évolution.
+    \item \textbf{API REST moderne} : Développer une API REST complète avec FastAPI, incluant la gestion d'images, de vidéos, et de flux RTSP, avec documentation automatique via Swagger/OpenAPI.
+    \item \textbf{Interface utilisateur} : Créer une interface web interactive avec Streamlit permettant l'upload d'images, la visualisation des résultats, et la configuration des paramètres.
+    \item \textbf{Pipeline MLOps} : Intégrer MLflow pour le suivi systématique des expériences, la versioning des modèles, et la comparaison des performances.
+    \item \textbf{Containerisation} : Containeriser l'ensemble de la solution avec Docker en utilisant une architecture multi-stage pour optimiser la taille et la sécurité des images.
+\end{itemize}
+\end{techbox}
+
+\subsection{Architecture Globale du Système}
+
+Le système développé suit une architecture modulaire et extensible, organisée en plusieurs composants interdépendants mais faiblement couplés. Cette organisation permet une maintenance facilitée, une évolutivité accrue, et une meilleure testabilité de l'ensemble de la solution.
+
+\subsubsection{Vue d'Ensemble de l'Architecture}
+
+L'architecture globale du système peut être décomposée en six modules principaux, chacun ayant une responsabilité spécifique et bien définie :
+
+\begin{itemize}
+    \item \textbf{Module YOLO} : Ce module constitue le cœur du système de détection. Il encapsule l'implémentation complète de l'architecture YOLOv3, incluant la construction du modèle (backbone Darknet-53 et têtes de détection), le pipeline d'entraînement avec gestion des datasets et augmentation de données, le pipeline d'inférence pour la prédiction en temps réel, et les utilitaires de décodage et post-traitement (NMS, correction des coordonnées).
+    
+    \item \textbf{Module Tracking} : Ce module implémente l'algorithme SORT (Simple Online and Realtime Tracking) pour le suivi multi-objets. Il permet de maintenir l'identité des objets détectés entre les frames successives d'une séquence vidéo, en associant les détections actuelles aux tracks existants basés sur la mesure d'IoU (Intersection over Union).
+    
+    \item \textbf{Module Anomaly} : Ce module regroupe trois fonctionnalités avancées de détection d'anomalies. Le sous-module de règles contextuelles implémente des heuristiques pour détecter des situations à risque. Le sous-module de détection de dérive surveille les changements dans la distribution des classes. Le sous-module ELA (Error Level Analysis) détecte les falsifications d'images.
+    
+    \item \textbf{Module API} : Ce module expose une API REST complète construite avec FastAPI, permettant l'accès programmatique à toutes les fonctionnalités du système. L'API supporte la détection sur images statiques, le traitement de vidéos frame par frame, et l'analyse de flux RTSP en temps réel. Elle inclut également la gestion automatique de la documentation via OpenAPI/Swagger.
+    
+    \item \textbf{Module Demo} : Ce module fournit une interface web interactive développée avec Streamlit, permettant aux utilisateurs non techniques d'interagir facilement avec le système. L'interface permet l'upload d'images, la visualisation des résultats avec bounding boxes annotées, l'affichage de statistiques détaillées, et la configuration des paramètres de détection.
+    
+    \item \textbf{Module MLOps} : Ce module intègre MLflow pour la gestion complète du cycle de vie des modèles. Il permet l'enregistrement systématique des paramètres d'entraînement, des métriques de performance, des artefacts (poids de modèles, logs), et facilite la comparaison et la reproduction des expériences.
+\end{itemize}
+
+\subsubsection{Flux de Données}
+
+Le flux de données dans le système suit un pipeline séquentiel bien défini :
+
+\begin{enumerate}
+    \item \textbf{Acquisition} : Les images ou frames vidéo sont acquises depuis différentes sources (fichiers, flux RTSP, upload utilisateur).
+    \item \textbf{Prétraitement} : Les images sont redimensionnées, normalisées, et potentiellement augmentées selon la configuration.
+    \item \textbf{Détection} : Le modèle YOLOv3 effectue la prédiction, générant des bounding boxes brutes avec scores de confiance.
+    \item \textbf{Post-traitement} : Les sorties sont décodées, filtrées par seuil de confiance, et soumises à la NMS pour éliminer les doublons.
+    \item \textbf{Tracking} : Les détections sont associées aux tracks existants pour maintenir l'identité temporelle des objets.
+    \item \textbf{Analyse d'anomalies} : Les labels détectés sont analysés pour calculer des scores d'anomalie, détecter la dérive, et évaluer la falsification.
+    \item \textbf{Présentation} : Les résultats finaux sont formatés et présentés à l'utilisateur via l'API ou l'interface web.
+\end{enumerate}
+
+\section{Architecture et Méthodologie}
+
+\subsection{Architecture YOLOv3 : Principes Fondamentaux}
+
+\begin{definitionbox}
+\textbf{YOLOv3 (You Only Look Once version 3)} représente une évolution majeure dans le domaine de la détection d'objets en temps réel. Contrairement aux méthodes en deux étapes (two-stage detectors) comme R-CNN et ses variantes, YOLOv3 effectue la détection en une seule passe à travers le réseau, ce qui lui confère une vitesse d'inférence remarquable tout en maintenant une précision compétitive.
+\end{definitionbox}
+
+\begin{importantbox}
+L'innovation principale de YOLOv3 réside dans son architecture multi-échelles (multi-scale), qui permet de détecter efficacement des objets de tailles très variées. Le modèle produit des prédictions simultanées à trois niveaux de résolution différentes : 13×13 pour les grands objets, 26×26 pour les objets moyens, et 52×52 pour les petits objets. Cette approche hiérarchique améliore significativement la capacité de détection par rapport aux versions précédentes de YOLO, qui ne géraient qu'une seule échelle.
+\end{importantbox}
+
+Le backbone Darknet-53, inspiré de ResNet mais optimisé pour la détection d'objets, extrait des caractéristiques à différents niveaux d'abstraction. Les couches profondes capturent des caractéristiques sémantiques de haut niveau (formes, textures complexes), tandis que les couches plus superficielles préservent les détails fins nécessaires à la localisation précise des objets.
+
+\subsubsection{Backbone : Darknet-53 - Architecture Détaillée}
+
+Le backbone Darknet-53 constitue l'épine dorsale de l'architecture YOLOv3. Son nom fait référence aux 53 couches convolutives qui le composent, organisées de manière à extraire progressivement des caractéristiques de plus en plus abstraites tout en préservant l'information spatiale nécessaire à la localisation précise des objets.
+
+\paragraph{Structure des Blocs de Convolution}
+
+Chaque bloc de convolution dans Darknet-53 suit une séquence standardisée :
+\begin{enumerate}
+    \item \textbf{Convolution 2D} : Application d'un filtre convolutif avec padding approprié pour maintenir ou réduire la résolution spatiale selon les besoins.
+    \item \textbf{Normalisation par Batch (Batch Normalization)} : Cette technique normalise les activations de chaque couche en soustrayant la moyenne du batch et en divisant par l'écart-type. Elle stabilise l'entraînement, permet l'utilisation de taux d'apprentissage plus élevés, et réduit la sensibilité à l'initialisation des poids.
+    \item \textbf{Activation LeakyReLU} : Contrairement à ReLU qui annule les valeurs négatives, LeakyReLU permet un gradient non nul pour les valeurs négatives (typiquement avec un coefficient de fuite de 0.1), ce qui améliore l'apprentissage dans les réseaux profonds.
+\end{enumerate}
+
+\paragraph{Blocs Résiduels et Skip Connections}
+
+Darknet-53 intègre des blocs résiduels inspirés de ResNet, qui permettent de construire des réseaux très profonds sans souffrir du problème de dégradation du gradient. Chaque bloc résiduel contient :
+\begin{itemize}
+    \item Une branche principale avec deux convolutions successives
+    \item Une connexion de saut (skip connection) qui additionne l'input au résultat des convolutions
+    \item Cette architecture permet au gradient de circuler directement à travers les couches, facilitant l'entraînement de réseaux profonds
+\end{itemize}
+
+\paragraph{Progression de la Résolution et des Filtres}
+
+L'architecture suit une progression systématique :
+\begin{itemize}
+    \item \textbf{Résolution spatiale} : Diminue progressivement (416×416 → 208×208 → 104×104 → 52×52 → 26×26 → 13×13) grâce aux convolutions avec stride 2
+    \item \textbf{Nombre de filtres} : Augmente progressivement (32 → 64 → 128 → 256 → 512 → 1024) pour capturer des représentations de plus en plus riches
+    \item Cette progression permet de capturer à la fois des détails fins (haute résolution, peu de filtres) et des patterns complexes (basse résolution, beaucoup de filtres)
+\end{itemize}
+
+\subsubsection{Têtes de Détection Multi-Échelles : Mécanisme Détaillé}
+
+Les têtes de détection de YOLOv3 représentent l'innovation majeure qui distingue cette version des précédentes. Chaque tête de détection est responsable de prédire des bounding boxes à une échelle spécifique, permettant une couverture complète des objets de toutes tailles.
+
+\paragraph{Architecture des Têtes de Détection}
+
+Chaque tête de détection suit une architecture similaire mais opère sur des résolutions différentes :
+
+\begin{itemize}
+    \item \textbf{Échelle 1 (13×13)} : Cette tête opère sur la résolution la plus basse et est spécialisée dans la détection de grands objets. La faible résolution permet de capturer le contexte global et les caractéristiques sémantiques de haut niveau. Cette échelle est particulièrement efficace pour détecter des objets occupant une grande partie de l'image, comme des véhicules complets ou des personnes en plan large.
+    
+    \item \textbf{Échelle 2 (26×26)} : Cette tête intermédiaire détecte les objets de taille moyenne. Elle bénéficie d'un compromis optimal entre résolution spatiale et richesse sémantique. Cette échelle excelle pour détecter des objets comme des personnes en plan moyen, des animaux, ou des objets de taille intermédiaire.
+    
+    \item \textbf{Échelle 3 (52×52)} : Cette tête opère sur la résolution la plus élevée et est spécialisée dans la détection de petits objets. La haute résolution permet de capturer des détails fins et de localiser précisément des objets qui n'occupent qu'une petite fraction de l'image, comme des téléphones, des clés, ou des petits accessoires.
+\end{itemize}
+
+\paragraph{Format des Prédictions}
+
+Chaque cellule de la grille de prédiction (par exemple, chaque cellule de la grille 13×13) génère un vecteur de prédiction de dimension fixe. Pour chaque ancre associée à cette cellule, le modèle prédit :
+
+\begin{itemize}
+    \item \textbf{Coordonnées du bounding box} : Le modèle prédit les coordonnées relatives au centre de la cellule (cx, cy) et les dimensions normalisées (w, h). Ces valeurs sont encodées de manière à faciliter l'apprentissage : les coordonnées du centre sont prédites comme des offsets par rapport à la cellule, et les dimensions sont prédites comme des ratios logarithmiques par rapport aux ancres.
+    
+    \item \textbf{Score d'objectivité (objness)} : Cette valeur, comprise entre 0 et 1, représente la probabilité qu'un objet soit présent dans cette cellule, indépendamment de sa classe. Ce score est crucial pour filtrer les cellules qui ne contiennent pas d'objet.
+    
+    \item \textbf{Probabilités conditionnelles de classes} : Pour chaque classe possible, le modèle prédit la probabilité que l'objet détecté appartienne à cette classe, conditionnellement à la présence d'un objet. Ces probabilités sont normalisées via une fonction softmax pour garantir qu'elles somment à 1.
+\end{itemize}
+
+\paragraph{Fusion des Prédictions Multi-Échelles}
+
+Les prédictions des trois échelles sont fusionnées en une liste unique de détections candidates. Cette fusion permet de bénéficier simultanément de la capacité de détection de grands objets (échelle 1), d'objets moyens (échelle 2), et de petits objets (échelle 3), couvrant ainsi un spectre complet de tailles d'objets.
+
+\subsubsection{Système d'Ancres (Anchor Boxes) : Principe et Configuration}
+
+Le système d'ancres constitue un mécanisme fondamental de YOLOv3 qui permet au modèle de prédire efficacement des bounding boxes de différentes formes et tailles. Les ancres sont des boîtes de référence prédéfinies qui servent de templates pour les prédictions du modèle.
+
+\paragraph{Concept des Ancres}
+
+\begin{conceptbox}
+Au lieu de prédire directement les coordonnées absolues d'un bounding box, YOLOv3 prédit des ajustements (offsets) par rapport à des ancres prédéfinies. Cette approche présente plusieurs avantages :
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Apprentissage facilité} : Le modèle apprend à ajuster des formes de référence plutôt qu'à générer des coordonnées de zéro, ce qui est plus facile à apprendre.
+    \item \textbf{Spécialisation} : Chaque ancre peut se spécialiser dans la détection d'objets d'une forme et taille particulières, améliorant la précision globale.
+    \item \textbf{Couverture complète} : L'ensemble des ancres couvre un large spectre de ratios d'aspect et de tailles, garantissant qu'un objet de n'importe quelle forme peut être détecté.
+\end{itemize}
+\end{conceptbox}
+
+\paragraph{Configuration des Ancres dans YOLOv3}
+
+YOLOv3 utilise 9 ancres au total, réparties stratégiquement en 3 groupes de 3 ancres chacun, chaque groupe étant associé à une échelle de détection :
+
+\begin{itemize}
+    \item \textbf{Groupe 1 (Échelle 52×52)} : Les ancres [10,13], [16,30], [33,23] sont optimisées pour détecter de petits objets. Ces ancres ont des dimensions relativement petites et couvrent différents ratios d'aspect (proche du carré pour [10,13], plus large pour [16,30], plus haut pour [33,23]).
+    
+    \item \textbf{Groupe 2 (Échelle 26×26)} : Les ancres [30,61], [62,45], [59,119] sont conçues pour les objets de taille moyenne. Ces dimensions intermédiaires permettent de capturer des objets comme des personnes debout, des animaux moyens, ou des véhicules en plan moyen.
+    
+    \item \textbf{Groupe 3 (Échelle 13×13)} : Les ancres [116,90], [156,198], [373,326] sont optimisées pour les grands objets. Ces grandes dimensions permettent de détecter des véhicules complets, des groupes de personnes, ou des objets occupant une grande partie de l'image.
+\end{itemize}
+
+\paragraph{Processus de Sélection et d'Ajustement}
+
+Pour chaque cellule de la grille, le modèle :
+\begin{enumerate}
+    \item Évalue chaque ancre associée à cette échelle pour déterminer si elle contient un objet
+    \item Sélectionne l'ancre avec la meilleure correspondance (meilleur IoU avec la ground truth pendant l'entraînement)
+    \item Prédit des ajustements fins (offsets) pour affiner la position et les dimensions de l'ancre
+    \item Prédit le score d'objectivité et les probabilités de classes pour cette ancre ajustée
+\end{enumerate}
+
+Cette approche permet au modèle de générer des prédictions précises tout en bénéficiant de la structure fournie par les ancres.
+
+\subsection{Prétraitement et Post-traitement : Pipeline Complet}
+
+Le pipeline de traitement des images dans YOLOv3 comprend deux phases distinctes mais complémentaires : le prétraitement, qui prépare les images pour l'inférence, et le post-traitement, qui affine et filtre les prédictions brutes du modèle.
+
+\subsubsection{Prétraitement des Images : Optimisation pour l'Inférence}
+
+Le prétraitement des images est une étape critique qui influence directement la qualité des détections. Un prétraitement approprié garantit que les images sont dans un format compatible avec le modèle tout en préservant les informations nécessaires à une détection précise.
+
+\paragraph{Redimensionnement et Normalisation}
+
+\begin{enumerate}
+    \item \textbf{Redimensionnement à 416×416 pixels} : YOLOv3 est entraîné avec des images de taille fixe 416×416 pixels. Cette taille représente un compromis optimal entre la résolution nécessaire pour détecter de petits objets et la vitesse d'inférence. Le redimensionnement est effectué en préservant le ratio d'aspect original de l'image (letterboxing) : l'image est redimensionnée pour s'adapter à 416×416 tout en maintenant ses proportions, et les zones vides sont remplies avec des pixels noirs. Cette approche évite la distorsion qui pourrait affecter négativement la précision de détection.
+    
+    \item \textbf{Normalisation des valeurs de pixels} : Les valeurs de pixels, initialement dans l'intervalle [0, 255] pour les images RGB, sont normalisées dans l'intervalle [0, 1] en divisant par 255. Cette normalisation est essentielle car :
+    \begin{itemize}
+        \item Elle stabilise l'entraînement en mettant les valeurs dans une plage compatible avec les fonctions d'activation
+        \item Elle améliore la convergence en réduisant la variance des gradients
+        \item Elle permet l'utilisation de taux d'apprentissage plus élevés
+    \end{itemize}
+    
+    \item \textbf{Conversion de format} : Les images sont converties en tenseurs NumPy puis en tenseurs TensorFlow, avec ajout d'une dimension de batch (batch size = 1 pour l'inférence).
+\end{enumerate}
+
+\paragraph{Augmentation de Données pour la Robustesse}
+
+Bien que l'augmentation de données soit principalement utilisée pendant l'entraînement, certaines techniques peuvent être appliquées pendant l'inférence pour améliorer la robustesse :
+
+\begin{itemize}
+    \item \textbf{Flou gaussien} : L'application d'un léger flou gaussien (kernel 3×3) simule des conditions de capture dégradées (mouvement de la caméra, faible profondeur de champ). Cette technique améliore la robustesse du modèle face aux images de qualité variable.
+    
+    \item \textbf{Simulation de faible luminosité} : La réduction de la luminosité (multiplication par un facteur 0.6) simule des conditions d'éclairage difficiles, fréquentes dans les applications de surveillance. Cette augmentation permet au modèle de mieux généraliser aux conditions réelles de déploiement.
+\end{itemize}
+
+\subsubsection{Post-traitement : Raffinement des Prédictions}
+
+Le post-traitement transforme les sorties brutes du réseau neuronal en détections finales utilisables. Cette étape est cruciale car le modèle génère un grand nombre de prédictions candidates (potentiellement plusieurs milliers), dont seule une petite fraction correspond à de vraies détections.
+
+\paragraph{Décodage des Sorties du Réseau}
+
+Les sorties du réseau sont encodées dans un format optimisé pour l'apprentissage mais nécessitent un décodage pour être interprétables :
+
+\begin{enumerate}
+    \item \textbf{Extraction des coordonnées} : Les coordonnées prédites (cx, cy, w, h) sont décodées depuis leur représentation encodée. Les coordonnées du centre sont converties en coordonnées absolues en ajoutant l'offset de la cellule, et les dimensions sont obtenues en appliquant l'exponentielle aux prédictions (qui sont en échelle logarithmique).
+    
+    \item \textbf{Application des ancres} : Les dimensions prédites sont multipliées par les dimensions de l'ancre correspondante pour obtenir les dimensions finales du bounding box.
+    
+    \item \textbf{Conversion en coordonnées absolues} : Les coordonnées relatives sont converties en coordonnées absolues (xmin, ymin, xmax, ymax) pour faciliter la manipulation ultérieure.
+\end{enumerate}
+
+\paragraph{Filtrage par Seuil de Confiance}
+
+Le modèle génère des prédictions pour chaque ancre de chaque cellule, mais seule une fraction de ces prédictions correspond à de vrais objets. Le filtrage par seuil de confiance élimine les prédictions peu fiables :
+
+\begin{itemize}
+    \item \textbf{Calcul du score final} : Pour chaque prédiction, le score final est calculé comme le produit du score d'objectivité (probabilité qu'un objet soit présent) et de la probabilité de la classe la plus probable. Ce score combine la confiance en la présence d'un objet et la confiance en sa classification.
+    
+    \item \textbf{Application du seuil} : Toutes les prédictions avec un score final inférieur au seuil de confiance (typiquement 0.5 ou 0.7) sont éliminées. Ce seuil représente un compromis entre la précision (éliminer les faux positifs) et le rappel (ne pas éliminer les vrais positifs).
+    
+    \item \textbf{Impact sur les performances} : Un seuil trop bas génère beaucoup de faux positifs, tandis qu'un seuil trop haut peut éliminer des détections valides mais avec une confiance modérée.
+\end{itemize}
+
+\paragraph{Correction des Coordonnées}
+
+Les prédictions sont générées dans l'espace de l'image redimensionnée (416×416), mais doivent être projetées dans l'espace de l'image originale :
+
+\begin{itemize}
+    \item \textbf{Calcul du facteur d'échelle} : Le facteur d'échelle est calculé en comparant les dimensions de l'image originale avec les dimensions de l'image redimensionnée, en tenant compte du letterboxing.
+    
+    \item \textbf{Projection des coordonnées} : Les coordonnées des bounding boxes sont ajustées pour correspondre à la taille et à la position de l'image originale, en inversant les transformations de redimensionnement et de padding.
+    
+    \item \textbf{Validation des limites} : Les coordonnées sont clampées pour s'assurer qu'elles restent dans les limites de l'image (xmin, ymin $\geq$ 0 et xmax, ymax $\leq$ dimensions de l'image).
+\end{itemize}
+
+\paragraph{Non-Maximum Suppression (NMS) : Élimination des Doublons}
+
+\begin{algobox}
+Le NMS est un algorithme essentiel qui résout le problème des détections multiples pour le même objet. Le modèle peut générer plusieurs bounding boxes qui se chevauchent pour le même objet, et le NMS sélectionne la meilleure détection :
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Tri par score} : Toutes les détections restantes sont triées par ordre décroissant de score de confiance.
+    
+    \item \textbf{Sélection itérative} : L'algorithme parcourt la liste triée :
+    \begin{itemize}
+        \item La détection avec le score le plus élevé est sélectionnée comme détection finale
+        \item Toutes les détections qui se chevauchent significativement avec cette détection (IoU > seuil NMS, typiquement 0.4-0.6) sont supprimées
+        \item Le processus se répète avec la détection suivante dans la liste jusqu'à épuisement
+    \end{itemize}
+    
+    \item \textbf{Mesure d'IoU} : L'Intersection over Union (IoU) mesure le chevauchement entre deux bounding boxes. Elle est calculée comme le rapport entre l'aire de l'intersection et l'aire de l'union des deux boxes. Un IoU élevé indique un chevauchement important.
+    
+    \item \textbf{Paramètres du NMS} : Le seuil IoU du NMS (typiquement 0.4-0.6) contrôle l'agressivité de la suppression. Un seuil bas supprime plus de détections (réduisant les doublons mais risquant d'éliminer des objets proches), tandis qu'un seuil élevé est plus conservateur.
+\end{enumerate}
+\end{algobox}
+
+\begin{importantbox}
+Le résultat final du post-traitement est une liste de détections uniques, chacune avec un bounding box précis, un label de classe, et un score de confiance élevé.
+\end{importantbox}
+
+\subsection{Tracking d'Objets : Algorithme SORT}
+
+Le tracking multi-objets est une fonctionnalité essentielle pour les applications de surveillance vidéo. L'algorithme SORT (Simple Online and Realtime Tracking) représente une solution élégante et efficace pour maintenir l'identité des objets détectés au fil du temps dans une séquence vidéo.
+
+\subsubsection{Problématique du Tracking Multi-Objets}
+
+Dans une séquence vidéo, le même objet physique peut être détecté dans plusieurs frames successives. Sans mécanisme de tracking, chaque détection est traitée indépendamment, ce qui empêche :
+\begin{itemize}
+    \item L'analyse du comportement temporel des objets (trajectoire, vitesse, direction)
+    \item La génération d'alertes basées sur l'historique (objet stationnaire, mouvement suspect)
+    \item La réduction des faux positifs en validant les détections sur plusieurs frames
+    \item L'attribution d'un identifiant unique et stable à chaque objet
+\end{itemize}
+
+\subsubsection{Architecture de l'Algorithme SORT}
+
+SORT résout le problème de tracking en combinant deux composants principaux :
+
+\paragraph{Modèle de Prédiction}
+
+Pour chaque track existant, SORT prédit sa position dans la frame suivante en utilisant un modèle de mouvement linéaire constant (Constant Velocity Model). Cette prédiction est basée sur l'hypothèse que les objets se déplacent de manière relativement prévisible entre deux frames consécutives, ce qui est généralement valide pour des fréquences d'images élevées ($\geq$ 15 FPS).
+
+\paragraph{Association des Détections}
+
+L'algorithme d'association résout le problème d'affectation optimale entre les détections actuelles et les tracks prédits. Cette association est réalisée en deux étapes :
+
+\begin{enumerate}
+    \item \textbf{Calcul de la matrice de coût} : Pour chaque paire (track prédit, détection actuelle), l'IoU (Intersection over Union) est calculé. Cette métrique mesure le chevauchement spatial entre le bounding box prédit et le bounding box détecté. Un IoU élevé indique une forte probabilité que la détection corresponde au track.
+    
+    \item \textbf{Résolution du problème d'affectation} : L'algorithme résout un problème d'affectation optimale (Hungarian algorithm ou méthode gloutonne) pour associer chaque détection au track qui maximise l'IoU global, tout en respectant la contrainte qu'une détection ne peut être associée qu'à un seul track et vice versa.
+\end{enumerate}
+
+\subsubsection{Gestion du Cycle de Vie des Tracks}
+
+SORT gère dynamiquement la création, la mise à jour, et la suppression des tracks :
+
+\begin{itemize}
+    \item \textbf{Création de nouveaux tracks} : Les détections qui ne peuvent être associées à aucun track existant (IoU trop faible avec tous les tracks) sont considérées comme de nouveaux objets et initient de nouveaux tracks. Chaque nouveau track reçoit un identifiant unique incrémental.
+    
+    \item \textbf{Mise à jour des tracks existants} : Les tracks associés à des détections sont mis à jour avec les nouvelles positions. Le compteur de "hits" (nombre de fois où le track a été associé avec succès) est incrémenté, et le compteur de "no losses" (nombre de frames consécutives sans association) est réinitialisé à zéro.
+    
+    \item \textbf{Gestion des tracks non associés} : Les tracks qui ne sont pas associés à une détection dans la frame actuelle voient leur compteur "no losses" incrémenté. Si ce compteur dépasse un seuil maximal (max\_age, typiquement 10-30 frames), le track est considéré comme perdu et est supprimé.
+    
+    \item \textbf{Validation des tracks} : Seuls les tracks qui ont accumulé suffisamment de "hits" (min\_hits, typiquement 3) ou qui sont nouvellement créés (no\_losses = 0) sont retournés comme tracks valides. Cette validation élimine les tracks instables créés par des faux positifs temporaires.
+\end{itemize}
+
+\subsubsection{Avantages et Limitations}
+
+Les avantages de SORT incluent :
+\begin{itemize}
+    \item Simplicité et efficacité computationnelle, permettant un traitement en temps réel
+    \item Robustesse face aux occlusions temporaires grâce au mécanisme de max\_age
+    \item Pas de dépendance à des caractéristiques d'apparence, réduisant la complexité
+\end{itemize}
+
+Les limitations incluent :
+\begin{itemize}
+    \item Difficulté à gérer les occlusions longues ou les changements d'apparence significatifs
+    \item Sensibilité aux faux positifs qui peuvent créer des tracks erronés
+    \item Modèle de mouvement simple qui peut échouer pour des mouvements complexes
+\end{itemize}
+
+\subsection{Détection d'Anomalies}
+
+Le système implémente plusieurs mécanismes de détection d'anomalies :
+
+\subsubsection{Règles Contextuelles}
+
+Des règles heuristiques sont définies pour détecter des situations à risque :
+\begin{itemize}
+    \item \textbf{Arme + Foule} : Détection d'une arme en présence de 3+ personnes (score : 0.6)
+    \item \textbf{Masque} : Détection de masque (score : 0.3)
+    \item \textbf{Sac abandonné} : Détection de sac sans personne à proximité (score : 0.4)
+    \item \textbf{Véhicule non autorisé} : Détection de véhicule interdit (score : 0.5)
+\end{itemize}
+
+\subsubsection{Détection de Dérive (Drift Detection)}
+
+Un détecteur de dérive basé sur la divergence de Kullback-Leibler (KL) surveille les changements dans la distribution des classes détectées :
+\begin{itemize}
+    \item Calcul de la distribution des classes sur une fenêtre glissante
+    \item Comparaison avec une distribution de référence (baseline)
+    \item Alerte si la divergence KL dépasse un seuil (par défaut : 0.2)
+\end{itemize}
+
+\subsubsection{Détection de Falsification : ELA}
+
+La technique ELA (Error Level Analysis) détecte les images falsifiées :
+\begin{itemize}
+    \item Recompression JPEG de l'image à une qualité réduite
+    \item Calcul de la différence entre l'image originale et recompressée
+    \item Score de falsification basé sur la moyenne des différences
+\end{itemize}
+
+\section{Implémentation}
+
+\subsection{Structure du Projet}
+
+\begin{techbox}
+La structure du projet suit les meilleures pratiques de développement logiciel, avec une séparation claire des responsabilités et une organisation modulaire qui facilite la maintenance, les tests, et l'évolution du système.
+\end{techbox}
+
+La structure du projet est organisée comme suit :
+
+\begin{lstlisting}[language=bash]
+Projet DL/
+|-- src/
+|   |-- yolo/          # Module YOLOv3
+|   |   |-- model.py   # Architecture du modele
+|   |   |-- train.py   # Script d'entrainement
+|   |   |-- infer.py   # Pipeline d'inference
+|   |   |-- dataset.py # Chargement des donnees
+|   |   |-- utils.py   # Utilitaires (decode, NMS)
+|   |   `-- metrics.py # Metriques (mAP)
+|   |-- tracking/      # Module de tracking
+|   |-- anomaly/       # Module d'anomalies
+|   |-- api/           # API FastAPI
+|   |-- demo/          # Interface Streamlit
+|   `-- mlops/         # Utilitaires MLflow
+|-- configs/           # Fichiers de configuration
+|-- data/              # Datasets
+|-- weights/           # Poids du modele
+|-- outputs/           # Resultats et artefacts
+`-- scripts/           # Scripts utilitaires
+\end{lstlisting}
+
+\subsection{Configuration}
+
+Le système utilise des fichiers YAML pour la configuration :
+
+\subsubsection{Configuration de Base (base.yaml)}
+
+\begin{lstlisting}[language=]
+img_size: 416
+conf_threshold: 0.7
+nms_iou: 0.6
+classes:
+  - person
+  - bicycle
+  - car
+  - motorbike
+  - bus
+  - truck
+  - bag
+  - weapon
+  - mask
+  - unauthorized_vehicle
+anchors:
+  - [10,13, 16,30, 33,23]
+  - [30,61, 62,45, 59,119]
+  - [116,90, 156,198, 373,326]
+\end{lstlisting}
+
+\subsubsection{Configuration d'Entraînement (train.yaml)}
+
+\begin{lstlisting}[language=]
+base_config: configs/base.yaml
+batch_size: 2
+epochs: 2
+learning_rate: 1.0e-4
+augment:
+  blur: true
+  low_light: true
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment: project4-yolov3
+\end{lstlisting}
+
+\subsection{Pipeline d'Entraînement}
+
+\begin{algobox}
+Le script d'entraînement (\texttt{src/yolo/train.py}) implémente un pipeline complet et robuste d'entraînement, intégrant les meilleures pratiques du machine learning moderne pour garantir la reproductibilité et la traçabilité des expériences.
+\end{algobox}
+
+Le processus d'entraînement suit les étapes suivantes :
+
+\begin{enumerate}
+    \item Chargement de la configuration
+    \item Construction du modèle YOLOv3
+    \item Préparation du dataset avec générateur
+    \item Compilation du modèle avec optimiseur Adam
+    \item Entraînement avec logging MLflow
+    \item Évaluation de la mAP (mean Average Precision)
+    \item Sauvegarde des poids et métriques
+\end{enumerate}
+
+\subsection{API REST}
+
+L'API FastAPI expose les endpoints suivants :
+
+\begin{itemize}
+    \item \textbf{GET /health} : Vérification de l'état du service
+    \item \textbf{POST /detect} : Détection sur une image
+    \item \textbf{POST /detect\_video} : Détection sur une vidéo
+    \item \textbf{GET /detect\_rtsp} : Détection sur un flux RTSP
+\end{itemize}
+
+La réponse inclut :
+\begin{itemize}
+    \item Bounding boxes avec coordonnées, label, score, et track\_id
+    \item Score d'anomalie
+    \item Score de falsification (ELA)
+    \item Flag de dérive
+    \item Liste d'alertes
+\end{itemize}
+
+\section{Dataset et Entraînement}
+
+\subsection{Dataset}
+
+\begin{importantbox}
+La qualité et la diversité des données d'entraînement sont fondamentales pour la performance d'un modèle de deep learning. Le projet utilise une stratégie multi-datasets pour bénéficier à la fois de données spécialisées et de données générales.
+\end{importantbox}
+
+Le projet utilise plusieurs datasets complémentaires :
+
+\begin{itemize}
+    \item \textbf{Dataset Campus} : 280 images annotées au format YOLO pour la sécurité
+    \item \textbf{Dataset Synthétique} : 40 images générées pour les tests
+    \item \textbf{COCO} : Dataset optionnel avec 80 classes pour le pré-entraînement
+\end{itemize}
+
+\subsection{Format des Annotations}
+
+Les annotations suivent le format YOLO :
+\begin{lstlisting}
+class_id center_x center_y width height
+\end{lstlisting}
+
+où les coordonnées sont normalisées entre 0 et 1.
+
+\subsection{Augmentation de Données}
+
+Les techniques d'augmentation implémentées :
+\begin{itemize}
+    \item \textbf{Flou gaussien} : Réduction de la netteté pour améliorer la robustesse
+    \item \textbf{Faible luminosité} : Réduction de la luminosité (facteur 0.6) pour simuler des conditions difficiles
+\end{itemize}
+
+\subsection{Métriques d'Évaluation}
+
+\begin{definitionbox}
+\textbf{Mean Average Precision (mAP)} : La métrique mAP est la mesure standard de performance pour les systèmes de détection d'objets. Elle combine la précision (fraction de détections correctes) et le rappel (fraction d'objets détectés) en une seule métrique agrégée.
+\end{definitionbox}
+
+\subsubsection{Mean Average Precision (mAP)}
+
+La mAP est calculée selon le protocole standard de l'industrie :
+\begin{enumerate}
+    \item Calcul de l'AP (Average Precision) pour chaque classe
+    \item Utilisation d'un seuil IoU de 0.5
+    \item Moyenne des AP sur toutes les classes
+\end{enumerate}
+
+\subsubsection{Métriques de Performance}
+
+Les métriques suivies incluent :
+\begin{itemize}
+    \item \textbf{Loss} : Perte d'entraînement
+    \item \textbf{mAP} : Mean Average Precision
+    \item \textbf{FPS} : Images par seconde
+    \item \textbf{Latency} : Temps de traitement par image
+\end{itemize}
+
+\section{MLOps et Suivi des Expériences}
+
+\begin{conceptbox}
+Le Machine Learning Operations (MLOps) représente l'ensemble des pratiques et outils permettant de gérer efficacement le cycle de vie complet des modèles de machine learning, de leur développement à leur déploiement en production, en passant par leur monitoring et leur maintenance continue.
+\end{conceptbox}
+
+\subsection{MLflow}
+
+\begin{techbox}
+MLflow est une plateforme open-source développée par Databricks qui standardise le processus de gestion du cycle de vie du machine learning. Dans ce projet, MLflow est utilisé comme solution centralisée pour :
+\end{techbox}
+
+Les fonctionnalités principales de MLflow dans ce projet incluent :
+\begin{itemize}
+    \item Suivi des paramètres d'entraînement
+    \item Enregistrement des métriques
+    \item Stockage des artefacts (modèles, poids)
+    \item Comparaison des expériences
+\end{itemize}
+
+\subsection{Paramètres Loggés}
+
+\begin{itemize}
+    \item Configuration du modèle (anchors, seuils)
+    \item Hyperparamètres (learning rate, batch size)
+    \item Configuration d'augmentation
+\end{itemize}
+
+\subsection{Artefacts}
+
+Les artefacts sauvegardés incluent :
+\begin{itemize}
+    \item Poids du modèle (\texttt{weights.h5})
+    \item Métriques d'évaluation
+    \item Logs d'entraînement
+\end{itemize}
+
+\section{Déploiement}
+
+\begin{importantbox}
+Le déploiement en production d'un système de machine learning nécessite une attention particulière à la reproductibilité, la scalabilité, et la maintenabilité. La containerisation avec Docker offre une solution élégante à ces défis.
+\end{importantbox}
+
+\subsection{Docker}
+
+\begin{techbox}
+Le projet utilise une architecture Docker multi-stage, qui permet de séparer l'environnement de build (compilation des dépendances) de l'environnement d'exécution, résultant en des images plus petites, plus sécurisées, et plus rapides à déployer.
+\end{techbox}
+
+Le Dockerfile suit une architecture multi-stage optimisée :
+
+\begin{lstlisting}[language=]
+FROM python:3.10-slim AS builder
+# Installation des dependances systeme
+# Compilation des packages Python
+
+FROM python:3.10-slim AS runtime
+# Copie des dependances
+# Copie du code source
+# Configuration de l'environnement
+\end{lstlisting}
+
+\subsection{Interface Streamlit}
+
+L'interface Streamlit permet :
+\begin{itemize}
+    \item Upload d'images pour la détection
+    \item Visualisation des résultats avec bounding boxes
+    \item Affichage des statistiques de détection
+    \item Configuration des chemins de poids et config
+\end{itemize}
+
+\section{Résultats}
+
+\subsection{Performance du Modèle}
+
+Les résultats d'entraînement montrent :
+\begin{itemize}
+    \item Entraînement réussi sur le dataset campus (280 images)
+    \item Génération de poids personnalisés (\texttt{outputs/weights.h5})
+    \item Métriques enregistrées dans MLflow
+\end{itemize}
+
+\subsection{Capacités de Détection}
+
+Le système peut détecter :
+\begin{itemize}
+    \item 10 classes personnalisées (person, bicycle, car, etc.)
+    \item 80 classes COCO (avec poids pré-entraînés)
+    \item Tracking multi-objets en temps réel
+    \item Détection d'anomalies contextuelles
+\end{itemize}
+
+\subsection{Performance Temps Réel}
+
+\begin{itemize}
+    \item Traitement d'images individuelles avec latence optimisée
+    \item Traitement de vidéos (frame par frame) avec pipeline de traitement en streaming
+    \item Support de flux RTSP pour la surveillance en temps réel avec gestion automatique de la reconnexion
+\end{itemize}
+
+\section{Conclusion}
+
+\subsection{Bilan}
+
+\begin{importantbox}
+Ce projet représente une implémentation complète et professionnelle d'un système de détection d'objets en temps réel, intégrant les dernières avancées en deep learning, MLOps, et ingénierie logicielle moderne.
+\end{importantbox}
+
+Les réalisations principales de ce projet incluent :
+\begin{itemize}
+    \item Architecture YOLOv3 implémentée de bout en bout
+    \item Pipeline MLOps avec MLflow
+    \item API REST et interface utilisateur
+    \item Fonctionnalités avancées (tracking, anomalies, falsification)
+    \item Déploiement containerisé
+\end{itemize}
+
+\subsection{Perspectives}
+
+Les améliorations futures pourraient inclure :
+\begin{itemize}
+    \item Intégration de YOLOv5 ou YOLOv8 pour de meilleures performances
+    \item Amélioration du tracking avec DeepSORT
+    \item Détection d'anomalies basée sur l'apprentissage profond
+    \item Optimisation pour le déploiement edge (TensorRT, ONNX)
+    \item Extension à d'autres domaines d'application
+\end{itemize}
+
+\section{Annexes}
+
+\subsection{Commandes Principales}
+
+\begin{lstlisting}[language=bash]
+# Installation
+make setup
+
+# Telechargement des poids
+make download-weights
+
+# Conversion des poids
+make convert-weights
+
+# Entrainement
+make train-demo
+
+# Interface MLflow
+make mlflow-ui
+
+# API
+make api
+
+# Interface Streamlit
+make streamlit
+
+# Build Docker
+make docker-build
+\end{lstlisting}
+
+\subsection{Dépendances Principales}
+
+\begin{itemize}
+    \item TensorFlow 2.20.0
+    \item OpenCV 4.12.0
+    \item FastAPI 0.111.0
+    \item Streamlit 1.36.0
+    \item MLflow 3.8.1
+    \item NumPy 2.1.0
+    \item PyYAML 6.0.1
+\end{itemize}
+
+\subsection{Structure des Données}
+
+Le dataset doit suivre la structure :
+\begin{lstlisting}[language=bash]
+data/
+|-- images/
+|   |-- 0001.jpg
+|   |-- 0002.jpg
+|   `-- ...
+`-- labels/
+    |-- 0001.txt
+    |-- 0002.txt
+    `-- ...
+\end{lstlisting}
+
+\vspace{2cm}
+
+\begin{center}
+\textit{Fin du rapport}
+\end{center}
+
+\end{document}

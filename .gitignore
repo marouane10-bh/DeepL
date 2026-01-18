@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# MLflow
+mlruns/
+*.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Outputs (ignore large files and test images)
+outputs/*.jpg
+outputs/*.jpeg
+outputs/*.png
+outputs/*.mp4
+outputs/*.h5
+outputs/*.weights
+
+# Weights (large files - should be downloaded separately)
+weights/*.h5
+weights/*.weights
+
+# Data (keep structure but ignore large datasets)
+data/*/images/*
+data/*/labels/*
+!data/*/classes.txt
+
+# Temporary files
+*.tmp
+*.bak
+*~

@@ -1,0 +1,10 @@
+person
+bicycle
+car
+motorbike
+bus
+truck
+bag
+weapon
+mask
+unauthorized_vehicle

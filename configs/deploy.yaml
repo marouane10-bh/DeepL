@@ -1,0 +1,10 @@
+base_config: configs/base.yaml
+device: auto
+rtsp_timeout_sec: 5
+max_frames: 200
+webhook_url: ""
+enable_tracking: true
+enable_anomaly: true
+enable_tamper: true
+drift_window: 200
+drift_threshold: 0.2

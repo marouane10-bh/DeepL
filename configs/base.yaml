@@ -1,0 +1,18 @@
+img_size: 416
+conf_threshold: 0.7
+nms_iou: 0.6
+classes:
+  - person
+  - bicycle
+  - car
+  - motorbike
+  - bus
+  - truck
+  - bag
+  - weapon
+  - mask
+  - unauthorized_vehicle
+anchors:
+  - [10,13, 16,30, 33,23]
+  - [30,61, 62,45, 59,119]
+  - [116,90, 156,198, 373,326]
